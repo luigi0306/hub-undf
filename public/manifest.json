@@ -1,0 +1,17 @@
+{
+  "name": "Hub UnDF",
+  "short_name": "Hub UnDF",
+  "description": "Plataforma de gestão acadêmica participativa e transparência institucional da UnDF.",
+  "start_url": "/feed",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
