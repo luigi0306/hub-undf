@@ -106,16 +106,16 @@ const badgeConfig = {
   comunicado: {
     label: "Comunicado",
     icon: Megaphone,
-    color: "text-amber-400",
-    bg: "bg-amber-500/10 border-amber-500/20",
-    avatarRing: "ring-amber-500/30",
+    color: "text-amber-700",
+    bg: "bg-amber-100 border-amber-200",
+    avatarRing: "ring-amber-300",
   },
   iniciativa: {
     label: "Iniciativa",
     icon: Lightbulb,
-    color: "text-emerald-400",
-    bg: "bg-emerald-500/10 border-emerald-500/20",
-    avatarRing: "ring-emerald-500/30",
+    color: "text-emerald-700",
+    bg: "bg-emerald-100 border-emerald-200",
+    avatarRing: "ring-emerald-300",
   },
 };
 
@@ -124,7 +124,7 @@ function PostCard({ post }: { post: Post }) {
   const BadgeIcon = badge.icon;
 
   return (
-    <Card id={post.id} className="transition-all duration-300 hover:border-slate-700 hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-0.5">
+    <Card id={post.id} className="transition-all duration-300 hover:shadow-[0_20px_40px_-10px_rgba(91,33,182,0.1)] hover:-translate-y-0.5">
       <CardHeader>
         <div className="flex items-start gap-3">
           {/* Avatar */}
@@ -138,18 +138,18 @@ function PostCard({ post }: { post: Post }) {
           {/* Author info */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-white text-sm truncate">{post.autor}</span>
+              <span className="font-bold text-foreground text-sm truncate">{post.autor}</span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${badge.bg} ${badge.color}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badge.bg} ${badge.color}`}
               >
                 <BadgeIcon className="h-2.5 w-2.5" />
                 {badge.label}
               </span>
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-xs text-slate-500 truncate">{post.cargo}</span>
-              <span className="text-slate-700">·</span>
-              <span className="flex items-center gap-1 text-xs text-slate-600 shrink-0">
+              <span className="text-xs text-muted truncate">{post.cargo}</span>
+              <span className="text-muted/40">·</span>
+              <span className="flex items-center gap-1 text-xs text-muted shrink-0">
                 <Clock className="h-3 w-3" />
                 {post.tempo}
               </span>
@@ -159,20 +159,20 @@ function PostCard({ post }: { post: Post }) {
       </CardHeader>
 
       <CardContent>
-        <p className="text-slate-300 text-sm leading-relaxed">{post.conteudo}</p>
+        <p className="text-foreground/80 text-sm leading-relaxed">{post.conteudo}</p>
 
         {/* Actions */}
-        <div className="flex items-center gap-4 mt-4 pt-3 border-t border-slate-800">
+        <div className="flex items-center gap-4 mt-4 pt-3 border-t border-surface-2">
           <button
             aria-label={`${post.curtidas} curtidas`}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-violet-400 transition-colors group"
+            className="flex items-center gap-1.5 text-xs text-muted hover:text-primary transition-colors group"
           >
             <TrendingUp className="h-3.5 w-3.5 group-hover:scale-110 transition-transform" />
             <span>{post.curtidas}</span>
           </button>
           <button
             aria-label={`${post.comentarios} comentários`}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-indigo-400 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-muted hover:text-primary transition-colors"
           >
             <ChevronRight className="h-3.5 w-3.5" />
             <span>{post.comentarios} comentários</span>
@@ -190,14 +190,14 @@ export default function FeedPage() {
       {/* Page intro */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <p className="text-slate-400 text-xs mt-0.5">
+          <p className="text-muted text-xs mt-0.5">
             {mockedPosts.length} publicações recentes
           </p>
         </div>
         <button
           id="new-post-btn"
           aria-label="Nova publicação"
-          className="flex items-center gap-1.5 rounded-xl bg-violet-600/15 border border-violet-500/20 px-3 py-2 text-xs font-medium text-violet-400 hover:bg-violet-600/25 transition-all"
+          className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white shadow-[var(--shadow-soft)] hover:opacity-90 transition-all"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           Publicar
@@ -210,10 +210,10 @@ export default function FeedPage() {
           <button
             key={filter}
             id={`filter-${filter.toLowerCase()}`}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium border transition-all ${
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold border-none transition-all shadow-[var(--shadow-soft)] ${
               filter === "Todos"
-                ? "bg-violet-600 border-violet-600 text-white"
-                : "border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                ? "bg-primary text-white"
+                : "bg-surface text-muted hover:bg-primary-light hover:text-primary"
             }`}
           >
             {filter}

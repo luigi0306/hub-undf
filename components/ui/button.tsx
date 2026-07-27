@@ -10,17 +10,17 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", size = "md", children, ...props }, ref) => {
     const base =
-      "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95";
+      "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95 shadow-[var(--shadow-soft)]";
 
     const variants = {
       default:
-        "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:from-violet-500 hover:to-indigo-500 focus-visible:ring-indigo-500",
+        "bg-primary text-white hover:opacity-90 focus-visible:ring-primary",
       outline:
-        "border border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800 focus-visible:ring-slate-500",
+        "border border-border bg-surface text-foreground hover:bg-surface-2 focus-visible:ring-primary",
       ghost:
-        "text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:ring-slate-500",
+        "text-muted hover:bg-surface-2 hover:text-foreground focus-visible:ring-primary shadow-none",
       destructive:
-        "bg-red-600 text-white hover:bg-red-500 shadow-lg shadow-red-500/30 focus-visible:ring-red-500",
+        "bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-500",
     };
 
     const sizes = {

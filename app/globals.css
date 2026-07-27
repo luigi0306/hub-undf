@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
-  --surface: #0f172a;
-  --surface-2: #1e293b;
-  --border: #1e293b;
-  --primary: #6d28d9;
-  --primary-light: #8b5cf6;
-  --accent: #4f46e5;
-  --muted: #64748b;
+  /* Soft UI Light Mode */
+  --background: #f8f9fa;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --primary: #5b21b6;
+  --primary-light: #e9d5ff;
+  --accent: #facc15;
+  --muted: #94a3b8;
   --success: #10b981;
 }
 
@@ -18,10 +19,16 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
   --color-accent: var(--accent);
   --color-muted: var(--muted);
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-success: var(--success);
+  --font-sans: "Nunito", "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Soft UI Shadow */
+  --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
 }
 
 * {
@@ -36,7 +43,7 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: "Nunito", "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -49,23 +56,23 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 /* Gradient text utility */
 .gradient-text {
-  background: linear-gradient(135deg, #a78bfa, #6366f1, #38bdf8);
+  background: linear-gradient(135deg, #7e22ce, #4a2393, #c084fc);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Animated gradient background */
+/* Animated gradient background - Light mode friendly */
 .bg-mesh {
   background:
-    radial-gradient(ellipse at 20% 50%, rgba(109, 40, 217, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
-    #020617;
+    radial-gradient(ellipse at 20% 50%, rgba(91, 33, 182, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(250, 204, 21, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+    var(--background);
 }
