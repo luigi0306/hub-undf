@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Rss,
@@ -33,7 +34,7 @@ const quickAccess = [
     color: "bg-emerald-100 text-emerald-700",
   },
   {
-    href: "#",
+    href: "/calendario",
     icon: Calendar,
     label: "Calendário",
     desc: "Datas e prazos",
@@ -78,6 +79,9 @@ const highlights = [
   },
 ];
 
+// Eventos de hoje (simulado — vazio para demonstrar o empty state do Jorge)
+const todayEvents: string[] = [];
+
 export default function HomePage() {
   const hour = new Date().getHours();
   const greeting =
@@ -87,7 +91,7 @@ export default function HomePage() {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
 
-        {/* Greeting */}
+        {/* ── Greeting ── */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-muted uppercase tracking-widest">
@@ -102,7 +106,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Status card */}
+        {/* ── Status card ── */}
         <div className="rounded-3xl bg-primary p-5 shadow-[var(--shadow-soft)] text-white relative overflow-hidden">
           {/* decorative blobs */}
           <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/10" />
@@ -124,7 +128,62 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Quick access */}
+        {/* ── Agenda de Hoje (com Empty State do Jorge) ── */}
+        <div>
+          <h2 className="text-xs font-bold text-muted uppercase tracking-widest mb-3">
+            Aulas de hoje
+          </h2>
+
+          {todayEvents.length === 0 ? (
+            /* Empty State — Jorge descansando */
+            <div
+              id="jorge-empty-state"
+              className="rounded-3xl bg-surface p-6 shadow-[var(--shadow-soft)] flex flex-col items-center gap-3 text-center"
+            >
+              <div className="relative">
+                <Image
+                  src="/mascote-jorge.png"
+                  alt="Jorge descansando"
+                  width={72}
+                  height={72}
+                  className="object-contain opacity-80"
+                  style={{ filter: "grayscale(0.15) saturate(0.9)" }}
+                />
+                {/* ZZZ animado */}
+                <span
+                  className="absolute -top-2 -right-1 text-base font-black text-violet-300 select-none"
+                  style={{ animation: "jorge-zzz 2s ease-in-out infinite" }}
+                >
+                  z
+                </span>
+                <span
+                  className="absolute -top-5 right-1 text-xs font-black text-violet-200 select-none"
+                  style={{ animation: "jorge-zzz 2s ease-in-out infinite 0.4s" }}
+                >
+                  z
+                </span>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">
+                  Dia livre, Jorge descansando! 😴
+                </p>
+                <p className="text-xs text-muted mt-1 leading-relaxed">
+                  Nenhuma aula hoje. Aproveite para revisar o conteúdo!
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {todayEvents.map((ev, i) => (
+                <div key={i} className="rounded-3xl bg-surface p-4 shadow-[var(--shadow-soft)]">
+                  <p className="text-sm font-bold text-foreground">{ev}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* ── Quick access ── */}
         <div>
           <h2 className="text-xs font-bold text-muted uppercase tracking-widest mb-3">
             Acesso rápido
@@ -150,7 +209,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Highlights */}
+        {/* ── Highlights ── */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-xs font-bold text-muted uppercase tracking-widest">
@@ -198,18 +257,24 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Uni assistant prompt */}
+        {/* ── Uni assistant prompt ── */}
         <Link
           href="/assistente"
           id="home-assistente-banner"
           className="rounded-3xl bg-primary-light p-4 flex items-center gap-4 shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:shadow-[0_12px_25px_-8px_rgba(91,33,182,0.12)] transition-all duration-200"
         >
-          <div className="h-11 w-11 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-[var(--shadow-soft)]">
-            <Bot className="h-5 w-5 text-white" />
+          <div className="h-11 w-11 rounded-full overflow-hidden bg-white flex items-center justify-center shrink-0 shadow-[var(--shadow-soft)]">
+            <Image
+              src="/mascote-jorge.png"
+              alt="Jorge"
+              width={44}
+              height={44}
+              className="object-cover scale-110"
+            />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-extrabold text-primary">
-              Pergunte ao Uni
+              Pergunte ao Jorge
             </p>
             <p className="text-xs text-primary/70 mt-0.5">
               Dúvidas sobre regulamentos, prazos e procedimentos da UnDF.

@@ -68,6 +68,12 @@ body {
   background-clip: text;
 }
 
+/* Jorge mascote — ZZZ sleep animation */
+@keyframes jorge-zzz {
+  0%, 100% { opacity: 0.2; transform: translateY(0) scale(0.8); }
+  50%       { opacity: 1;   transform: translateY(-6px) scale(1); }
+}
+
 /* Animated gradient background - Light mode friendly */
 .bg-mesh {
   background:

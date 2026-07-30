@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Bot, Send, Sparkles, User } from "lucide-react";
+import Image from "next/image";
+import { Send, Sparkles, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -50,6 +51,25 @@ const SUGGESTIONS = [
   "Como solicitar revisão de prova?",
 ];
 
+// ─── Avatar do Jorge ──────────────────────────────────────────────────────────
+
+function JorgeAvatar({ size = 28 }: { size?: number }) {
+  return (
+    <div
+      className="shrink-0 rounded-full overflow-hidden bg-white shadow-sm flex items-center justify-center"
+      style={{ width: size, height: size, border: "1.5px solid #e9d5ff" }}
+    >
+      <Image
+        src="/mascote-jorge.png"
+        alt="Jorge"
+        width={size}
+        height={size}
+        className="object-cover scale-110"
+      />
+    </div>
+  );
+}
+
 // ─── Componente de mensagem ───────────────────────────────────────────────────
 
 function ChatMessage({ message }: { message: Message }) {
@@ -63,20 +83,15 @@ function ChatMessage({ message }: { message: Message }) {
       )}
     >
       {/* Avatar */}
-      <div
-        className={cn(
-          "shrink-0 h-7 w-7 rounded-full flex items-center justify-center mb-0.5 shadow-sm",
-          isUser
-            ? "bg-primary"
-            : "bg-primary-light"
-        )}
-      >
-        {isUser ? (
+      {isUser ? (
+        <div className="shrink-0 h-7 w-7 rounded-full bg-primary flex items-center justify-center mb-0.5 shadow-sm">
           <User className="h-3.5 w-3.5 text-white" />
-        ) : (
-          <Bot className="h-3.5 w-3.5 text-primary" />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="mb-0.5">
+          <JorgeAvatar size={28} />
+        </div>
+      )}
 
       {/* Bubble */}
       <div
@@ -84,8 +99,13 @@ function ChatMessage({ message }: { message: Message }) {
           "max-w-[80%] px-5 py-3.5 text-sm leading-relaxed shadow-[var(--shadow-soft)]",
           isUser
             ? "rounded-3xl rounded-tr-sm bg-primary text-white"
-            : "rounded-3xl rounded-tl-sm bg-primary-light text-primary"
+            : "rounded-3xl rounded-tl-sm text-primary"
         )}
+        style={
+          !isUser
+            ? { backgroundColor: "#E9D5FF" }
+            : undefined
+        }
       >
         {message.content}
       </div>
@@ -93,22 +113,30 @@ function ChatMessage({ message }: { message: Message }) {
   );
 }
 
-// ─── Indicador de "digitando" ─────────────────────────────────────────────────
+// ─── Indicador de "lendo os editais" ─────────────────────────────────────────
 
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2.5">
-      <div className="shrink-0 h-7 w-7 rounded-full bg-primary-light shadow-sm flex items-center justify-center">
-        <Bot className="h-3.5 w-3.5 text-primary" />
-      </div>
-      <div className="rounded-3xl rounded-tl-sm bg-primary-light shadow-[var(--shadow-soft)] px-5 py-4 flex items-center gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="h-1.5 w-1.5 rounded-full bg-primary/60 animate-bounce"
-            style={{ animationDelay: `${i * 150}ms`, animationDuration: "800ms" }}
-          />
-        ))}
+      <JorgeAvatar size={28} />
+      <div
+        className="rounded-3xl rounded-tl-sm shadow-[var(--shadow-soft)] px-5 py-3.5 flex flex-col gap-1.5"
+        style={{ backgroundColor: "#E9D5FF" }}
+      >
+        {/* Texto indicativo */}
+        <p className="text-[11px] font-bold text-primary/70 leading-tight">
+          📄 O Jorge está lendo os editais...
+        </p>
+        {/* Dots */}
+        <div className="flex items-center gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="h-1.5 w-1.5 rounded-full bg-primary/60 animate-bounce"
+              style={{ animationDelay: `${i * 150}ms`, animationDuration: "800ms" }}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -119,13 +147,23 @@ function TypingIndicator() {
 function WelcomeScreen({ onSuggest }: { onSuggest: (text: string) => void }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-6 text-center px-2">
-      {/* Ícone */}
+      {/* Jorge com badge de online */}
       <div className="relative">
-        <div className="h-20 w-20 rounded-full bg-primary flex items-center justify-center shadow-[var(--shadow-soft)]">
-          <Bot className="h-10 w-10 text-white" />
+        <div
+          className="h-24 w-24 rounded-full overflow-hidden bg-white flex items-center justify-center shadow-[var(--shadow-soft)]"
+          style={{ border: "2px solid #e9d5ff" }}
+        >
+          <Image
+            src="/mascote-jorge.png"
+            alt="Jorge, seu assistente"
+            width={96}
+            height={96}
+            className="object-cover scale-110"
+            priority
+          />
         </div>
-        <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-success border-2 border-surface flex items-center justify-center">
-          <Sparkles className="h-2.5 w-2.5 text-white" />
+        <span className="absolute -top-1 -right-1 h-6 w-6 rounded-full bg-success border-2 border-surface flex items-center justify-center shadow-sm">
+          <Sparkles className="h-3 w-3 text-white" />
         </span>
       </div>
 
@@ -133,7 +171,7 @@ function WelcomeScreen({ onSuggest }: { onSuggest: (text: string) => void }) {
       <div>
         <h2 className="text-xl font-extrabold text-foreground mb-1.5">
           Olá! Sou o{" "}
-          <span className="gradient-text">Uni</span>
+          <span className="gradient-text">Jorge</span> 🐾
         </h2>
         <p className="text-muted text-sm leading-relaxed max-w-[260px]">
           Seu assistente acadêmico. Tire dúvidas sobre regulamentos, prazos e
@@ -249,7 +287,7 @@ export default function AssistentePage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Mensagem para o Uni..."
+              placeholder="Pergunte algo ao Jorge..."
               rows={1}
               disabled={isTyping}
               className={cn(

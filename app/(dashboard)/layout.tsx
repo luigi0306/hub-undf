@@ -17,6 +17,7 @@ const pageTitles: Record<string, string> = {
   "/feed": "Feed Colaborativo",
   "/assistente": "Assistente IA",
   "/perfil": "Meu Perfil",
+  "/calendario": "Calendário",
 };
 
 export default function DashboardLayout({
