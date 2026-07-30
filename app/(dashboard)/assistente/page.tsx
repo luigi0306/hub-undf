@@ -7,40 +7,11 @@ import { cn } from "@/lib/utils";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
-type Role = "user" | "assistant";
-
 interface Message {
-  id: string;
-  role: Role;
-  content: string;
-  timestamp: Date;
+  role: "user" | "jorge";
+  text: string;
 }
 
-// ─── Respostas simuladas (placeholder até integração com IA) ─────────────────
-
-const MOCK_RESPONSES: Record<string, string> = {
-  default:
-    "Entendi sua dúvida! Assim que nossa integração com IA estiver ativa, terei respostas completas e precisas sobre a UnDF. Por enquanto, consulte o Portal do Aluno ou entre em contato com a secretaria acadêmica.",
-  trancar:
-    "Para trancar uma disciplina, acesse o Portal do Aluno > Matrícula > Trancamento de Disciplina. O prazo normalmente vai até a 4ª semana do semestre. Verifique o calendário acadêmico vigente.",
-  colação:
-    "Os requisitos para colação de grau são: integralização de todos os créditos obrigatórios e eletivos, aprovação no TCC (quando aplicável) e ausência de pendências financeiras. Procure a Coordenação do seu curso.",
-  calendário:
-    "O calendário acadêmico está disponível no Portal do Aluno e no site oficial da UnDF (undf.edu.br). Você também pode acompanhar eventos e datas importantes aqui no Hub UnDF!",
-  revisão:
-    "A solicitação de revisão de prova deve ser feita em até 3 dias úteis após a divulgação da nota, através do formulário na secretaria do seu departamento ou pelo Portal do Aluno.",
-};
-
-function getMockResponse(input: string): string {
-  const lower = input.toLowerCase();
-  if (lower.includes("trancar") || lower.includes("trancamento")) return MOCK_RESPONSES.trancar;
-  if (lower.includes("colação") || lower.includes("grau") || lower.includes("formatura"))
-    return MOCK_RESPONSES.colação;
-  if (lower.includes("calendário") || lower.includes("datas")) return MOCK_RESPONSES.calendário;
-  if (lower.includes("revisão") || lower.includes("prova") || lower.includes("nota"))
-    return MOCK_RESPONSES.revisão;
-  return MOCK_RESPONSES.default;
-}
 
 // ─── Sugestões iniciais ───────────────────────────────────────────────────────
 
@@ -107,7 +78,7 @@ function ChatMessage({ message }: { message: Message }) {
             : undefined
         }
       >
-        {message.content}
+        {message.text}
       </div>
     </div>
   );
@@ -203,7 +174,7 @@ function WelcomeScreen({ onSuggest }: { onSuggest: (text: string) => void }) {
 export default function AssistentePage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -211,7 +182,7 @@ export default function AssistentePage() {
   // Auto-scroll para a última mensagem
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isTyping]);
+  }, [messages, isLoading]);
 
   // Auto-resize do textarea
   useEffect(() => {
@@ -221,42 +192,69 @@ export default function AssistentePage() {
     ta.style.height = Math.min(ta.scrollHeight, 120) + "px";
   }, [input]);
 
-  const sendMessage = useCallback(
-    async (text: string) => {
-      const trimmed = text.trim();
-      if (!trimmed || isTyping) return;
+  const handleSendMessage = useCallback(
+    async (text?: string) => {
+      const question = (text ?? input).trim();
+      if (!question || isLoading) return;
 
       const userMsg: Message = {
-        id: `user-${Date.now()}`,
         role: "user",
-        content: trimmed,
-        timestamp: new Date(),
+        text: question,
       };
 
       setMessages((prev) => [...prev, userMsg]);
       setInput("");
-      setIsTyping(true);
+      setIsLoading(true);
 
-      // Simula latência da IA
-      await new Promise((r) => setTimeout(r, 1200 + Math.random() * 800));
+      try {
+        const response = await fetch("/api/mascot", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ question }),
+        });
 
-      const botMsg: Message = {
-        id: `bot-${Date.now()}`,
-        role: "assistant",
-        content: getMockResponse(trimmed),
-        timestamp: new Date(),
-      };
+        if (!response.ok) {
+          throw new Error(`A API respondeu com o status ${response.status}.`);
+        }
 
-      setMessages((prev) => [...prev, botMsg]);
-      setIsTyping(false);
+        const data: unknown = await response.json();
+
+        if (
+          typeof data !== "object" ||
+          data === null ||
+          !("answer" in data) ||
+          typeof data.answer !== "string" ||
+          !data.answer.trim()
+        ) {
+          throw new Error("A API retornou uma resposta inválida.");
+        }
+
+        const jorgeMessage: Message = {
+          role: "jorge",
+          text: data.answer.trim(),
+        };
+
+        setMessages((prev) => [...prev, jorgeMessage]);
+      } catch {
+        const errorMessage: Message = {
+          role: "jorge",
+          text: "Ops, não consegui processar agora. Tente novamente em instantes.",
+        };
+
+        setMessages((prev) => [...prev, errorMessage]);
+      } finally {
+        setIsLoading(false);
+      }
     },
-    [isTyping]
+    [input, isLoading]
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      sendMessage(input);
+      void handleSendMessage();
     }
   };
 
@@ -265,13 +263,18 @@ export default function AssistentePage() {
       {/* ── Área de mensagens ── */}
       <div className="flex-1 overflow-y-auto px-4 py-5">
         {messages.length === 0 ? (
-          <WelcomeScreen onSuggest={(text) => sendMessage(text)} />
+          <WelcomeScreen
+            onSuggest={(text) => void handleSendMessage(text)}
+          />
         ) : (
           <div className="flex flex-col gap-4">
-            {messages.map((msg) => (
-              <ChatMessage key={msg.id} message={msg} />
+            {messages.map((message, index) => (
+              <ChatMessage
+                key={`${message.role}-${index}`}
+                message={message}
+              />
             ))}
-            {isTyping && <TypingIndicator />}
+            {isLoading && <TypingIndicator />}
             <div ref={messagesEndRef} />
           </div>
         )}
@@ -289,7 +292,7 @@ export default function AssistentePage() {
               onKeyDown={handleKeyDown}
               placeholder="Pergunte algo ao Jorge..."
               rows={1}
-              disabled={isTyping}
+              disabled={isLoading}
               className={cn(
                 "w-full resize-none rounded-3xl bg-background border-none px-5 py-3.5 pr-2 text-sm text-foreground placeholder:text-muted leading-relaxed shadow-[var(--shadow-soft)]",
                 "focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent",
@@ -303,12 +306,12 @@ export default function AssistentePage() {
           {/* Botão de envio */}
           <button
             id="assistente-send-btn"
-            onClick={() => sendMessage(input)}
-            disabled={!input.trim() || isTyping}
+            onClick={() => void handleSendMessage()}
+            disabled={!input.trim() || isLoading}
             aria-label="Enviar mensagem"
             className={cn(
               "shrink-0 h-[48px] w-[48px] rounded-full flex items-center justify-center transition-all duration-200 shadow-[var(--shadow-soft)]",
-              input.trim() && !isTyping
+              input.trim() && !isLoading
                 ? "bg-primary text-white hover:opacity-90 active:scale-95"
                 : "bg-surface-2 text-muted cursor-not-allowed"
             )}
