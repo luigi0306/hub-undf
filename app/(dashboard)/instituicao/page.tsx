@@ -169,7 +169,7 @@ export default function InstituicaoPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
           <div className="h-10 w-10 rounded-2xl bg-primary flex items-center justify-center shrink-0">
@@ -210,7 +210,7 @@ export default function InstituicaoPage() {
         </p>
 
         {/* Documents grid */}
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((doc) => (
             <DocumentoCard
               key={doc.id}

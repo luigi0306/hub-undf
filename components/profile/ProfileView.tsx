@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   GraduationCap,
-  LogOut,
   Mail,
   Phone,
   FlaskConical,
@@ -39,7 +38,7 @@ export function ProfileView({ user, isOwnProfile = false }: ProfileViewProps) {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {/* Profile header */}
         <div className="flex flex-col items-center text-center mb-8 py-4">
           <Avatar size="lg" className="ring-4 ring-primary-light mb-4">
@@ -82,7 +81,7 @@ export function ProfileView({ user, isOwnProfile = false }: ProfileViewProps) {
             )}
           </div>
           
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-4 md:grid-cols-2">
             {/* Nome */}
             <div>
               <label className="text-xs font-semibold text-muted mb-1.5 block">
@@ -145,7 +144,7 @@ export function ProfileView({ user, isOwnProfile = false }: ProfileViewProps) {
         {/* Projetos */}
         <div className="rounded-3xl bg-surface shadow-[var(--shadow-soft)] p-5 mb-6">
           <h3 className="text-sm font-bold text-foreground mb-4">Projetos</h3>
-          <div className="flex flex-col gap-3">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 
             {/* PIBIC */}
             <div className="flex items-start gap-3 rounded-2xl bg-violet-50 border border-violet-100 p-3.5">
@@ -225,17 +224,18 @@ export function ProfileView({ user, isOwnProfile = false }: ProfileViewProps) {
           </div>
         </div>
 
-        {/* Logout */}
+        {/* Identidade demonstrativa do MVP */}
         {isOwnProfile && (
-          <div>
-            <Button
-              variant="outline"
-              className="w-full gap-2 border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
-            >
-              <LogOut className="h-4 w-4" />
-              Sair da conta
-            </Button>
-            <p className="text-center text-[10px] text-muted mt-6 font-semibold">Hub UnDF v0.1.0 · Beta</p>
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 text-center">
+            <p className="text-xs font-bold text-violet-900">
+              Perfil demonstrativo selecionado automaticamente
+            </p>
+            <p className="mt-1 text-[10px] leading-relaxed text-violet-700">
+              O MVP não utiliza autenticação ou dados institucionais reais.
+            </p>
+            <p className="mt-4 text-[10px] font-semibold text-muted">
+              Hub UnDF v0.1.0 · Beta
+            </p>
           </div>
         )}
       </div>

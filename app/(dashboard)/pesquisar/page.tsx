@@ -5,7 +5,6 @@ import { Search, Users, FolderOpen, Rss, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import type { Metadata } from "next";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 
@@ -132,7 +131,7 @@ function Section({
           {title}
         </h3>
       </div>
-      <div className="flex flex-col gap-2">{children}</div>
+      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{children}</div>
     </div>
   );
 }
@@ -157,7 +156,7 @@ export default function PesquisarPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto px-4 py-5">
+      <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         {/* Search bar */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />

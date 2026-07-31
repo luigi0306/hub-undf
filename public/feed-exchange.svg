@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">Intercâmbio acadêmico</title>
+  <desc id="desc">Ilustração abstrata de um globo e setas de conexão</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="1" y2="0">
+      <stop stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="36" fill="url(#bg)"/>
+  <circle cx="95" cy="370" r="150" fill="#facc15" opacity=".15"/>
+  <circle cx="705" cy="75" r="135" fill="#c4b5fd" opacity=".2"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
+    <circle cx="400" cy="226" r="142"/>
+    <path d="M258 226h284M400 84c44 40 68 87 68 142s-24 102-68 142M400 84c-44 40-68 87-68 142s24 102 68 142"/>
+    <path d="M594 122h88l-28-28M206 330h-88l28 28" stroke="#facc15"/>
+  </g>
+</svg>

@@ -2,122 +2,143 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
-  GraduationCap,
-  Rss,
-  Search,
   BookOpen,
   Bot,
-  UserCircle,
+  CalendarDays,
+  GraduationCap,
+  Megaphone,
   MessageCircle,
+  Rss,
+  Search,
+  UserCircle,
   X,
-  Send,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useState } from "react";
 import { MOCK_CONTACTS } from "@/lib/feed-data";
+import { cn } from "@/lib/utils";
 
-const navItems = [
+const mobileNavItems = [
   { href: "/feed", label: "Feed", icon: Rss, id: "nav-feed" },
-  { href: "/pesquisar", label: "Pesquisar", icon: Search, id: "nav-pesquisar" },
-  { href: "/assistente", label: "Jorge", icon: Bot, id: "nav-assistente" },
+  { href: "/pesquisar", label: "Buscar", icon: Search, id: "nav-pesquisar" },
   {
-    href: "/instituicao",
-    label: "Instituição",
-    icon: BookOpen,
-    id: "nav-instituicao",
+    href: "/participar",
+    label: "Participar",
+    icon: Megaphone,
+    id: "nav-participar",
   },
+  { href: "/assistente", label: "Jorge", icon: Bot, id: "nav-assistente" },
   { href: "/perfil", label: "Perfil", icon: UserCircle, id: "nav-perfil" },
 ];
 
+const desktopNavItems = [
+  { href: "/feed", label: "Feed", icon: Rss },
+  { href: "/pesquisar", label: "Pesquisar", icon: Search },
+  { href: "/participar", label: "Conecta UnDF", icon: Megaphone },
+  { href: "/assistente", label: "Jorge", icon: Bot },
+  { href: "/instituicao", label: "Instituição", icon: BookOpen },
+  { href: "/calendario", label: "Calendário", icon: CalendarDays },
+  { href: "/perfil", label: "Perfil", icon: UserCircle },
+];
+
 const pageTitles: Record<string, string> = {
-  "/feed": "Feed",
+  "/feed": "Feed acadêmico",
   "/pesquisar": "Pesquisar",
   "/instituicao": "Instituição",
   "/assistente": "Jorge",
-  "/perfil": "Meu Perfil",
+  "/perfil": "Meu perfil",
+  "/calendario": "Calendário",
 };
 
-// ─── Mock DM Modal ────────────────────────────────────────────────────────────
+function isActiveRoute(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function getPageTitle(pathname: string) {
+  if (pathname.startsWith("/participar")) return "Conecta UnDF";
+  if (pathname.startsWith("/mensagens")) return "Mensagens";
+  if (pathname.startsWith("/perfil/")) return "Perfil acadêmico";
+  return pageTitles[pathname] ?? "Hub UnDF";
+}
 
 function DmInboxModal({ onClose }: { onClose: () => void }) {
   const [search, setSearch] = useState("");
   const router = useRouter();
-
-  const filtered = MOCK_CONTACTS.filter((c) =>
-    c.nome.toLowerCase().includes(search.toLowerCase()),
+  const filtered = MOCK_CONTACTS.filter((contact) =>
+    contact.nome.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 backdrop-blur-sm sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Mensagens Diretas"
+      aria-label="Mensagens diretas"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 h-14 bg-surface/90 backdrop-blur-md shadow-[0_2px_15px_-5px_rgba(0,0,0,0.06)]">
-        <span className="text-sm font-extrabold text-foreground">
-          Mensagens
-        </span>
-        <button
-          id="dm-close-btn"
-          onClick={onClose}
-          aria-label="Fechar mensagens"
-          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-surface-2 transition-colors"
-        >
-          <X className="h-4 w-4 text-muted" />
-        </button>
-      </div>
+      <div className="flex h-[min(85dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] bg-background shadow-2xl sm:rounded-[2rem]">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-5">
+          <div>
+            <span className="text-sm font-extrabold text-foreground">Mensagens</span>
+            <p className="text-[10px] font-semibold text-muted">Conversas demonstrativas</p>
+          </div>
+          <button
+            id="dm-close-btn"
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar mensagens"
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X className="h-4 w-4 text-muted" aria-hidden="true" />
+          </button>
+        </div>
 
-      {/* Search */}
-      <div className="px-4 py-3 border-b border-border">
-        <input
-          id="dm-search-input"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar contato..."
-          className="w-full rounded-2xl bg-surface-2 px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-        />
-      </div>
+        <div className="border-b border-border px-4 py-3">
+          <label htmlFor="dm-search-input" className="sr-only">
+            Buscar contato
+          </label>
+          <input
+            id="dm-search-input"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar contato..."
+            className="w-full rounded-2xl bg-surface-2 px-4 py-3 text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
 
-      {/* Contact list */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2">
-        {filtered.length === 0 ? (
-          <p className="text-sm text-muted text-center py-8">
-            Nenhum contato encontrado.
-          </p>
-        ) : (
-          filtered.map((contact) => (
-            <button
-              key={contact.id}
-              id={`dm-contact-${contact.id}`}
-              onClick={() => {
-                onClose();
-                router.push(`/mensagens/${contact.id}`);
-              }}
-              className="flex items-center gap-3 rounded-2xl p-3 hover:bg-surface-2 transition-all text-left"
-            >
-              <div className="h-10 w-10 rounded-full bg-primary-light flex items-center justify-center shrink-0">
-                <span className="text-xs font-bold text-primary">
-                  {contact.iniciais}
-                </span>
-              </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">
-                  {contact.nome}
-                </p>
-                <p className="text-xs text-muted">{contact.curso}</p>
-              </div>
-            </button>
-          ))
-        )}
+        <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-3">
+          {filtered.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">
+              Nenhum contato encontrado.
+            </p>
+          ) : (
+            filtered.map((contact) => (
+              <button
+                key={contact.id}
+                id={`dm-contact-${contact.id}`}
+                type="button"
+                onClick={() => {
+                  onClose();
+                  router.push(`/mensagens/${contact.id}`);
+                }}
+                className="flex min-h-14 items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-light">
+                  <span className="text-xs font-bold text-primary">
+                    {contact.iniciais}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-foreground">{contact.nome}</p>
+                  <p className="text-xs text-muted">{contact.curso}</p>
+                </div>
+              </button>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );
 }
-
-// ─── Layout principal ─────────────────────────────────────────────────────────
 
 export default function DashboardLayout({
   children,
@@ -125,98 +146,152 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? "Hub UnDF";
+  const title = getPageTitle(pathname);
   const [dmOpen, setDmOpen] = useState(false);
 
   return (
-    <div className="min-h-[100dvh] w-full bg-zinc-50/50 flex justify-center">
-      <div className="flex flex-col h-[100dvh] w-full max-w-lg bg-background relative sm:border-x border-border/50 shadow-2xl overflow-hidden [transform:translateZ(0)]">
-        {/* Header */}
-      <header
-        className="fixed top-0 inset-x-0 z-40 flex items-center justify-between px-5 h-14 bg-surface/90 backdrop-blur-md shadow-[0_2px_15px_-5px_rgba(0,0,0,0.06)]"
-        role="banner"
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center">
-            <GraduationCap className="h-4 w-4 text-white" />
+    <div className="flex h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-background">
+      <aside className="hidden h-[100dvh] w-60 shrink-0 flex-col border-r border-border bg-surface lg:flex xl:w-64">
+        <div className="flex h-20 items-center gap-3 border-b border-border px-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary shadow-[var(--shadow-soft)]">
+            <GraduationCap className="h-5 w-5 text-white" aria-hidden="true" />
           </div>
-          <span className="text-sm font-extrabold text-foreground tracking-tight">
-            Hub UnDF
-          </span>
+          <div>
+            <p className="text-base font-black tracking-tight text-foreground">Hub UnDF</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
+              Comunidade acadêmica
+            </p>
+          </div>
         </div>
 
-        <h2 className="absolute left-1/2 -translate-x-1/2 text-sm font-bold text-foreground">
-          {title}
-        </h2>
-
-        {/* DM Icon with mock badge */}
-        <button
-          id="dm-inbox-btn"
-          onClick={() => setDmOpen(true)}
-          aria-label="Mensagens diretas"
-          className="relative h-8 w-8 flex items-center justify-center rounded-full hover:bg-surface-2 transition-colors"
+        <nav
+          className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-6"
+          aria-label="Navegação principal para computador"
         >
-          <MessageCircle className="h-5 w-5 text-muted" />
-          <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-primary flex items-center justify-center">
-            <span className="text-[9px] font-bold text-white">3</span>
-          </span>
-        </button>
-      </header>
-
-      {/* Main content — padded for header and bottom nav */}
-      <main className="flex-1 overflow-hidden flex flex-col pt-14 pb-16">
-        {children}
-      </main>
-
-      {/* Bottom Navigation Bar */}
-      <nav
-        className="fixed bottom-0 inset-x-0 z-40 flex items-center justify-around h-16 bg-surface/95 backdrop-blur-md shadow-[0_-2px_15px_-5px_rgba(0,0,0,0.06)] safe-area-pb"
-        role="navigation"
-        aria-label="Navegação principal"
-      >
-        {navItems.map(({ href, label, icon: Icon, id }) => {
-          const active = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              id={id}
-              aria-label={label}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex flex-col items-center justify-center gap-0.5 w-16 py-2 rounded-2xl transition-all duration-200",
-                active
-                  ? "text-primary"
-                  : "text-muted hover:text-foreground",
-              )}
-            >
-              <span
+          <p className="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted">
+            Plataforma
+          </p>
+          {desktopNavItems.map(({ href, label, icon: Icon }) => {
+            const active = isActiveRoute(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-center h-8 w-8 rounded-2xl transition-all duration-200",
-                  active ? "bg-primary-light scale-110" : "",
+                  "flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  active
+                    ? "bg-primary text-white shadow-[var(--shadow-soft)]"
+                    : "text-slate-600 hover:bg-primary-light hover:text-primary",
                 )}
               >
-                <Icon
-                  className={cn(
-                    "h-5 w-5 transition-all",
-                    active ? "stroke-[2.5]" : "stroke-2",
-                  )}
-                />
-              </span>
-              <span
-                className={cn(
-                  "text-[9px] font-bold",
-                  active ? "text-primary" : "",
-                )}
-              >
+                <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                 {label}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+              </Link>
+            );
+          })}
+        </nav>
 
-        {/* DM Modal */}
+        <div className="p-4">
+          <div className="rounded-3xl border border-violet-100 bg-violet-50 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-black text-white">
+                JS
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-extrabold text-foreground">João da Silva</p>
+                <p className="truncate text-[10px] font-semibold text-muted">
+                  Perfil demonstrativo
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header
+          className="z-40 flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:h-16 lg:px-8"
+          role="banner"
+        >
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary">
+              <GraduationCap className="h-4 w-4 text-white" aria-hidden="true" />
+            </div>
+            <span className="hidden text-sm font-extrabold tracking-tight text-foreground min-[360px]:inline">
+              Hub UnDF
+            </span>
+          </div>
+
+          <div className="hidden min-w-0 lg:block">
+            <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">
+              Hub UnDF
+            </p>
+            <h1 className="truncate text-base font-black text-foreground">{title}</h1>
+          </div>
+
+          <h1 className="pointer-events-none absolute left-1/2 max-w-[42%] -translate-x-1/2 truncate text-sm font-bold text-foreground lg:hidden">
+            {title}
+          </h1>
+
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold text-emerald-700 md:inline-flex">
+              MVP demonstrativo
+            </span>
+            <button
+              id="dm-inbox-btn"
+              type="button"
+              onClick={() => setDmOpen(true)}
+              aria-label="Mensagens diretas, 3 novas"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <MessageCircle className="h-5 w-5 text-muted" aria-hidden="true" />
+              <span className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
+                3
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden pb-16 lg:pb-0">
+          {children}
+        </main>
+
+        <nav
+          className="safe-area-pb fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-border bg-surface/95 px-1 shadow-[0_-2px_15px_-5px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden"
+          aria-label="Navegação principal móvel"
+        >
+          {mobileNavItems.map(({ href, label, icon: Icon, id }) => {
+            const active = isActiveRoute(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                id={id}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+                  active ? "text-primary" : "hover:text-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-8 w-9 items-center justify-center rounded-2xl transition-colors",
+                    active && "bg-primary-light",
+                  )}
+                >
+                  <Icon
+                    className={cn("h-5 w-5", active ? "stroke-[2.5]" : "stroke-2")}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="max-w-full truncate text-[9px] font-bold">{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
         {dmOpen && <DmInboxModal onClose={() => setDmOpen(false)} />}
       </div>
     </div>

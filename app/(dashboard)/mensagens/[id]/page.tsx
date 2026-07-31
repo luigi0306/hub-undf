@@ -1,13 +1,30 @@
 "use client";
 
-import { use } from "react";
+import { use, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Heart, Send } from "lucide-react";
-import { useState, useEffect } from "react";
 import { MOCK_CONTACTS, FEED_POSTS, type Post } from "@/lib/feed-data";
-import { PostCard } from "@/components/feed/PostCard";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+
+const FALLBACK_POST: Post = {
+  id: "mock-fallback",
+  tipo: "comunicado",
+  autor: "Gestão UnDF",
+  cargo: "Administração",
+  iniciais: "GU",
+  autorRole: "gestao",
+  tempo: "1 hora atrás",
+  conteudo:
+    "Lembrete: O prazo para submissão de atividades complementares termina amanhã. Não deixem para a última hora!",
+  curtidas: 12,
+  comentarios: 2,
+};
+
+function subscribeToSharedPost(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
 
 export default function MensagemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -15,7 +32,11 @@ export default function MensagemPage({ params }: { params: Promise<{ id: string 
   const searchParams = useSearchParams();
   const postId = searchParams.get("postId");
   const [isLiked, setIsLiked] = useState(false);
-  const [post, setPost] = useState<Post | null>(null);
+  const cachedPost = useSyncExternalStore(
+    subscribeToSharedPost,
+    () => window.sessionStorage.getItem("dm_mock") ?? "",
+    () => "",
+  );
 
   const contact = MOCK_CONTACTS.find((c) => c.id === id) || {
     id: "unknown",
@@ -24,44 +45,20 @@ export default function MensagemPage({ params }: { params: Promise<{ id: string 
     iniciais: "U",
   };
 
-  useEffect(() => {
-    // 1. Try sessionStorage first
+  let post = postId ? FEED_POSTS.find((item) => item.id === postId) : undefined;
+  if (cachedPost) {
     try {
-      const cached = sessionStorage.getItem("dm_mock");
-      if (cached) {
-        setPost(JSON.parse(cached) as Post);
-        return;
-      }
-    } catch (e) {
-      // ignore
+      post = JSON.parse(cachedPost) as Post;
+    } catch {
+      post = post ?? FALLBACK_POST;
     }
-
-    // 2. Try looking up in FEED_POSTS by ID (if query param exists)
-    if (postId) {
-      const found = FEED_POSTS.find((p) => p.id === postId);
-      if (found) {
-        setPost(found);
-        return;
-      }
-    }
-
-    // 3. Hardcoded fallback so it never looks empty
-    setPost({
-      id: "mock-fallback",
-      tipo: "comunicado",
-      autor: "Gestão UnDF",
-      curso: "Administração",
-      tempo: "1 hora atrás",
-      conteudo: "Lembrete: O prazo para submissão de atividades complementares termina amanhã. Não deixem para a última hora!",
-      likes: 12,
-      comentarios: 2
-    });
-  }, [postId]);
+  }
+  post = post ?? FALLBACK_POST;
 
   return (
-    <div className="flex flex-col h-full bg-background absolute inset-0 z-50">
+    <div className="absolute inset-0 z-50 flex h-full flex-col bg-background">
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 h-16 bg-surface/90 backdrop-blur-md shadow-[0_2px_15px_-5px_rgba(0,0,0,0.06)] shrink-0">
+      <header className="flex h-16 shrink-0 items-center gap-3 bg-surface/90 px-4 shadow-[0_2px_15px_-5px_rgba(0,0,0,0.06)] backdrop-blur-md lg:px-8">
         <button
           onClick={() => router.back()}
           className="h-10 w-10 flex items-center justify-center rounded-full hover:bg-surface-2 transition-colors shrink-0 -ml-2"
@@ -80,7 +77,7 @@ export default function MensagemPage({ params }: { params: Promise<{ id: string 
       </header>
 
       {/* Chat Area */}
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-6">
         {/* Date bubble */}
         <div className="flex justify-center my-2">
           <span className="text-[10px] font-bold text-muted bg-surface-2 px-3 py-1 rounded-full">
@@ -137,8 +134,8 @@ export default function MensagemPage({ params }: { params: Promise<{ id: string 
       </div>
 
       {/* Input Area (Mock - Readonly) */}
-      <div className="shrink-0 bg-surface px-4 py-4 border-t border-border">
-        <div className="flex items-center gap-2">
+      <div className="shrink-0 border-t border-border bg-surface px-4 py-4 lg:px-8">
+        <div className="mx-auto flex w-full max-w-4xl items-center gap-2">
           <div className="flex-1 bg-surface-2 rounded-full px-4 py-3 flex items-center gap-2 border border-border/50 cursor-not-allowed opacity-70">
             <span className="text-sm text-muted">Mensagem...</span>
           </div>

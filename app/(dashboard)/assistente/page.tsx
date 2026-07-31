@@ -113,7 +113,7 @@ function useJorgeChat(feedContext: string | null) {
             try {
               const parsed = JSON.parse(data) as {
                 type: string;
-                textDelta?: string;
+                delta?: string;
                 toolCallId?: string;
                 toolName?: string;
                 input?: unknown;
@@ -412,7 +412,7 @@ function WelcomeScreen({ onSuggest }: { onSuggest: (text: string) => void }) {
 function AssistenteInner() {
   const searchParams = useSearchParams();
   const rawContext = searchParams.get("context");
-  const feedContext = rawContext ? decodeURIComponent(rawContext) : null;
+  const feedContext = rawContext || null;
 
   const [contextDismissed, setContextDismissed] = useState(false);
   const [input, setInput] = useState("");
@@ -457,7 +457,7 @@ function AssistenteInner() {
   };
 
   return (
-    <div className="flex flex-col h-full max-w-lg mx-auto">
+    <div className="mx-auto flex h-full w-full max-w-4xl flex-col">
 
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto px-4 py-5">
@@ -484,7 +484,7 @@ function AssistenteInner() {
           />
         )}
         
-        <div className="flex items-end gap-2 max-w-lg mx-auto">
+        <div className="mx-auto flex w-full max-w-3xl items-end gap-2">
           <div className="flex-1 relative">
             <textarea
               ref={textareaRef}

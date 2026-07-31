@@ -1,12 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { PlusCircle, Users, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Bot,
+  CalendarDays,
+  Megaphone,
+  PlusCircle,
+  Users,
+} from "lucide-react";
 import { PostCard } from "./PostCard";
 import { DmShareModal } from "./DmShareModal";
 import { PublishModal } from "./PublishModal";
 import { FEED_POSTS, FEED_FILTERS } from "@/lib/feed-data";
 import type { Post } from "@/lib/feed-data";
+import { PROPOSALS, PUBLIC_CONSULTATIONS } from "@/lib/participacao-data";
 import { cn } from "@/lib/utils";
 
 // Mock: em produção, viria do contexto de auth do Supabase
@@ -25,10 +35,14 @@ export function PostFeed() {
       : localPosts.filter((p) => p.tipo === activeFilter);
 
   const canPublishAll = MOCK_USER_ROLE === "gestao";
+  const consultation = PUBLIC_CONSULTATIONS[0];
+  const featuredProposal = PROPOSALS[0];
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="lg:grid lg:grid-cols-[minmax(0,680px)_minmax(260px,320px)] lg:justify-center lg:gap-6 xl:grid-cols-[minmax(0,720px)_320px] xl:gap-8">
+          <section className="min-w-0" aria-label="Publicações do feed">
         {/* Top row */}
         <div className="flex items-center justify-between mb-5">
           <p className="text-xs text-muted font-semibold">
@@ -122,7 +136,7 @@ export function PostFeed() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:gap-5">
             {filtered.map((post) => (
               <PostCard
                 key={post.id}
@@ -132,6 +146,81 @@ export function PostFeed() {
             ))}
           </div>
         )}
+          </section>
+
+          <aside className="hidden space-y-4 lg:block" aria-label="Painel complementar do feed">
+            <div className="rounded-3xl bg-primary p-5 text-white shadow-[var(--shadow-soft)]">
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-violet-200">
+                Olá, João
+              </p>
+              <h2 className="mt-1 text-base font-black">Seu Hub em um só lugar</h2>
+              <p className="mt-2 text-xs leading-relaxed text-violet-100">
+                Acompanhe oportunidades, participe da comunidade e peça ajuda ao Jorge.
+              </p>
+              <Link
+                href="/assistente"
+                className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Bot className="h-4 w-4" aria-hidden="true" />
+                Conversar com Jorge
+              </Link>
+            </div>
+
+            {consultation && (
+              <div className="rounded-3xl bg-surface p-5 shadow-[var(--shadow-soft)]">
+                <div className="flex items-center gap-2 text-amber-800">
+                  <Megaphone className="h-4 w-4" aria-hidden="true" />
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider">
+                    Consulta aberta
+                  </p>
+                </div>
+                <h2 className="mt-3 text-sm font-black leading-snug text-foreground">
+                  {consultation.question}
+                </h2>
+                <p className="mt-2 text-xs font-semibold text-muted">
+                  {consultation.participantCount} participantes demonstrativos
+                </p>
+                <Link
+                  href="/participar/consultas"
+                  className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full text-xs font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Participar agora
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+
+            <div className="rounded-3xl bg-surface p-5 shadow-[var(--shadow-soft)]">
+              <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                Proposta em destaque
+              </p>
+              <h2 className="mt-3 text-sm font-black leading-snug text-foreground">
+                {featuredProposal.title}
+              </h2>
+              <p className="mt-2 text-xs text-muted">
+                {featuredProposal.supportCount} apoios demonstrativos
+              </p>
+              <Link
+                href={`/participar/propostas/${featuredProposal.id}`}
+                className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full text-xs font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Acompanhar proposta
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <Link
+              href="/calendario"
+              className="flex min-h-14 items-center gap-3 rounded-3xl border border-border bg-surface p-4 text-sm font-extrabold text-foreground transition-colors hover:border-violet-200 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-100">
+                <CalendarDays className="h-4 w-4 text-amber-800" aria-hidden="true" />
+              </span>
+              Ver calendário
+            </Link>
+          </aside>
+        </div>
       </div>
 
       {/* DM Share Modal */}
@@ -146,12 +235,14 @@ export function PostFeed() {
           onPublish={() => {
             const newPost: Post = {
               id: `post-mock-${Date.now()}`,
-              tipo: "iniciativa", // Or whatever we prefer
+              tipo: "iniciativa",
               autor: "João da Silva",
-              curso: "Engenharia de Software",
+              cargo: "Estudante · Engenharia de Software",
+              iniciais: "JS",
+              autorRole: "aluno",
               tempo: "Agora mesmo",
               conteudo: "Criando um grupo de estudos de Ecologia para a prova final! Vamos focar nos últimos 3 capítulos. Quem topa?",
-              likes: 0,
+              curtidas: 0,
               comentarios: 0,
             };
             setLocalPosts((prev) => [newPost, ...prev]);

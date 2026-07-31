@@ -62,7 +62,7 @@ const events = [
 export default function CalendarioPage() {
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
         
         {/* Cabeçalho */}
         <div className="flex items-center gap-4">
@@ -80,7 +80,7 @@ export default function CalendarioPage() {
         </div>
 
         {/* Lista de Eventos */}
-        <div className="flex flex-col gap-8 mt-2">
+        <div className="mt-2 grid gap-8 lg:grid-cols-2">
           {events.map((monthGroup) => (
             <div key={monthGroup.month}>
               <h2 className="text-xs font-bold text-muted uppercase tracking-widest mb-4 flex items-center gap-2">

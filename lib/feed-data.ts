@@ -55,8 +55,7 @@ export const FEED_POSTS: Post[] = [
     autorRole: "gestao",
     conteudo:
       "ATENÇÃO: O prazo de inscrições para a Semana de Iniciação Científica (PIBIC 2026/2) foi prorrogado até 30 de julho. Estudantes de todos os cursos podem submeter trabalhos. Mais informações na Resolução PRA-2026/12.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1532094349884-543559c90073?w=800&q=80",
+    imageUrl: "/feed-research.svg",
     ctaLabel: "Inscrever-se no PIBIC",
     ctaHref: "#",
     tempo: "há 1 dia",
@@ -72,8 +71,7 @@ export const FEED_POSTS: Post[] = [
     autorRole: "gestao",
     conteudo:
       "🚀 Hackathon UnDF 2026 está chegando! 48 horas de desenvolvimento, mentorias com profissionais do mercado e prêmios incríveis. Inscrições abertas para times de 2 a 4 pessoas. Data: 15 e 16 de agosto. Garanta sua vaga!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&q=80",
+    imageUrl: "/feed-hackathon.svg",
     ctaLabel: "Inscrever-se no Evento",
     ctaHref: "#",
     tempo: "há 2 dias",
@@ -89,8 +87,7 @@ export const FEED_POSTS: Post[] = [
     autorRole: "aluno",
     conteudo:
       "🌱 Lançamos o projeto \"Campus Verde\"! Nossa meta é instalar 20 pontos de coleta seletiva no campus até setembro. Precisamos de voluntários para as equipes de conscientização e logística. Venha fazer parte!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&q=80",
+    imageUrl: "/feed-sustainability.svg",
     tempo: "há 5 horas",
     curtidas: 137,
     comentarios: 29,
@@ -119,8 +116,7 @@ export const FEED_POSTS: Post[] = [
     autorRole: "gestao",
     conteudo:
       "A UnDF firmou parceria com 3 universidades federais para intercâmbio acadêmico sem custos adicionais. São 50 vagas disponíveis para estudantes do 3º ao 6º período. As candidaturas abrem na próxima segunda-feira.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80",
+    imageUrl: "/feed-exchange.svg",
     ctaLabel: "Inscrever-se no Intercâmbio",
     ctaHref: "#",
     tempo: "há 4 dias",

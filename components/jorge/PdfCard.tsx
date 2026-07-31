@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Download, CheckCircle, AlertTriangle } from "lucide-react";
+import { Download, CheckCircle, AlertTriangle } from "lucide-react";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -72,7 +72,7 @@ export function PdfCard({
   return (
     <div
       id={`pdf-card-${tipoDocumento}`}
-      className="w-full max-w-[340px] rounded-3xl border-2 border-primary-light bg-surface shadow-[0_20px_40px_-10px_rgba(91,33,182,0.15)] overflow-hidden"
+      className="w-full max-w-[340px] rounded-3xl border-2 border-primary-light bg-surface shadow-[0_20px_40px_-10px_rgba(91,33,182,0.15)] overflow-hidden sm:max-w-md"
     >
       {/* Header */}
       <div className="bg-primary px-5 py-4">
