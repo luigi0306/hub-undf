@@ -8,14 +8,17 @@ import {
 } from "@langchain/google-genai";
 import { createStuffDocumentsChain } from "@langchain/classic/chains/combine_documents";
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
+import { getDocumentosParaRAG } from "@/lib/instituicao-data";
 
-export const EMBEDDING_MODEL = "text-embedding-004";
-export const CHAT_MODEL = "gemini-1.5-pro";
+export const EMBEDDING_MODEL = "gemini-embedding-2";
+export const CHAT_MODEL = "gemini-3-flash-preview";
 
 /**
  * Base de conhecimento fictícia usada apenas na demonstração do MVP.
  *
  * Estes fatos não representam informações oficiais da UnDF.
+ * Os documentos institucionais da aba "Instituição" são adicionados
+ * automaticamente via `getDocumentosParaRAG()`.
  */
 export const mockUniversityData = [
   "O edital fictício de monitoria 2026.2 recebe inscrições de 12 a 23 de agosto de 2026 pelo Portal do Aluno.",
@@ -65,12 +68,18 @@ async function createVectorStore(apiKey: string): Promise<MemoryVectorStore> {
     model: EMBEDDING_MODEL,
   });
 
-  const documents = mockUniversityData.map(
+  // Combina a base geral de fatos com os documentos institucionais
+  const allFacts = [...mockUniversityData, ...getDocumentosParaRAG()];
+
+  const documents = allFacts.map(
     (pageContent, index) =>
       new Document({
         pageContent,
         metadata: {
-          source: "mock-university-data",
+          source:
+            index < mockUniversityData.length
+              ? "mock-university-data"
+              : "instituicao-data",
           factId: index + 1,
         },
       }),
@@ -91,10 +100,22 @@ async function getVectorStore(apiKey: string): Promise<MemoryVectorStore> {
 }
 
 /**
+ * Recupera os documentos mais relevantes para uma pergunta.
+ * Usado pelo novo route handler de streaming para alimentar o streamText.
+ * Retorna o texto concatenado dos top-3 resultados mais similares.
+ */
+export async function retrieveContext(question: string): Promise<string> {
+  const apiKey = getGoogleApiKey();
+  const vectorStore = await getVectorStore(apiKey);
+  const relevantDocuments = await vectorStore.similaritySearch(question, 3);
+  return relevantDocuments.map((d) => d.pageContent).join("\n\n");
+}
+
+/**
  * Responde a uma dúvida acadêmica usando RAG sobre a base mockada do MVP.
  *
  * O índice vetorial é criado sob demanda e permanece somente na memória do
- * processo. A busca retorna exatamente o fato mais semelhante à pergunta.
+ * processo. A busca retorna os 3 fatos mais semelhantes à pergunta.
  */
 export async function askMascot(question: string): Promise<string> {
   const normalizedQuestion = question.trim();
@@ -107,7 +128,7 @@ export async function askMascot(question: string): Promise<string> {
   const vectorStore = await getVectorStore(apiKey);
   const relevantDocuments = await vectorStore.similaritySearch(
     normalizedQuestion,
-    1,
+    3,
   );
 
   const llm = new ChatGoogleGenerativeAI({
