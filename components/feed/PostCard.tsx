@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Post, PostTipo } from "@/lib/feed-data";
@@ -108,7 +108,19 @@ export function PostCard({ post, onShare }: PostCardProps) {
             size="md"
             className={cn("ring-2 shrink-0", badge.avatarRing)}
           >
-            <AvatarFallback className="text-xs">{post.iniciais}</AvatarFallback>
+            {post.avatarUrl ? (
+              <AvatarImage
+                src={post.avatarUrl}
+                alt={`Logo de ${post.autor}`}
+                className={cn(
+                  post.avatarUrl === "/logo-casis.jpg"
+                    ? "scale-110 object-cover"
+                    : "bg-white object-contain p-0.5",
+                )}
+              />
+            ) : (
+              <AvatarFallback className="text-xs">{post.iniciais}</AvatarFallback>
+            )}
           </Avatar>
 
           {/* Author info */}
@@ -142,7 +154,7 @@ export function PostCard({ post, onShare }: PostCardProps) {
       <CardContent className="pt-0">
         {/* Image */}
         {post.imageUrl && (
-          <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-4 -mt-1">
+          <div className="relative mt-1 mb-4 aspect-video w-full overflow-hidden rounded-2xl">
             <Image
               src={post.imageUrl}
               alt={`Imagem da publicação de ${post.autor}`}

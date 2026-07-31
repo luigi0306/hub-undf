@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -7,7 +8,6 @@ import {
   BookOpen,
   Bot,
   CalendarDays,
-  GraduationCap,
   Megaphone,
   MessageCircle,
   Rss,
@@ -153,8 +153,15 @@ export default function DashboardLayout({
     <div className="flex h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-background">
       <aside className="hidden h-[100dvh] w-60 shrink-0 flex-col border-r border-border bg-surface lg:flex xl:w-64">
         <div className="flex h-20 items-center gap-3 border-b border-border px-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary shadow-[var(--shadow-soft)]">
-            <GraduationCap className="h-5 w-5 text-white" aria-hidden="true" />
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-white p-0.5 shadow-[var(--shadow-soft)] ring-1 ring-border">
+            <Image
+              src="/logo-undf.jpeg"
+              alt="Logo da Universidade do Distrito Federal"
+              width={44}
+              height={44}
+              className="h-full w-full rounded-[10px] object-contain"
+              priority
+            />
           </div>
           <div>
             <p className="text-base font-black tracking-tight text-foreground">Hub UnDF</p>
@@ -215,8 +222,15 @@ export default function DashboardLayout({
           role="banner"
         >
           <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary">
-              <GraduationCap className="h-4 w-4 text-white" aria-hidden="true" />
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-border">
+              <Image
+                src="/logo-undf.jpeg"
+                alt="Logo da Universidade do Distrito Federal"
+                width={36}
+                height={36}
+                className="h-full w-full rounded-[10px] object-contain"
+                priority
+              />
             </div>
             <span className="hidden text-sm font-extrabold tracking-tight text-foreground min-[360px]:inline">
               Hub UnDF

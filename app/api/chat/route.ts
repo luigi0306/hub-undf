@@ -46,7 +46,8 @@ export async function POST(request: Request) {
   let ragContext = "";
   try {
     ragContext = await retrieveContext(lastUserMessage);
-  } catch {
+  } catch (error) {
+    console.error("Falha ao recuperar a base de conhecimento do Jorge:", error);
     ragContext = "(base de conhecimento indisponível)";
   }
 

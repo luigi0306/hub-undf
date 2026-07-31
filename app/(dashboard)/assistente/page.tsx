@@ -11,6 +11,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Send, Sparkles, User, Bot, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createClientId } from "@/lib/client-id";
 import { PdfCard, type PdfCardProps } from "@/components/jorge/PdfCard";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ function useJorgeChat(feedContext: string | null) {
       if (!text.trim() || status === "loading") return;
 
       const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: createClientId("user-message"),
         role: "user",
         parts: [{ type: "text", text }],
       };
@@ -66,7 +67,7 @@ function useJorgeChat(feedContext: string | null) {
       setMessages(currentMessages);
       setStatus("loading");
 
-      const assistantId = crypto.randomUUID();
+      const assistantId = createClientId("assistant-message");
       const assistantMsg: ChatMessage = {
         id: assistantId,
         role: "assistant",
@@ -180,7 +181,7 @@ function useJorgeChat(feedContext: string | null) {
           return [
             ...filtered,
             {
-              id: crypto.randomUUID(),
+              id: createClientId("error-message"),
               role: "assistant" as const,
               parts: [
                 {
@@ -251,6 +252,24 @@ function TypingIndicator() {
 
 // ─── Renderização de mensagem ─────────────────────────────────────────────────
 
+function FormattedAssistantText({ text }: { text: string }) {
+  const segments = text.split(/(\*\*[\s\S]+?\*\*)/g);
+
+  return (
+    <>
+      {segments.map((segment, index) =>
+        segment.startsWith("**") && segment.endsWith("**") ? (
+          <strong key={index} className="font-extrabold">
+            {segment.slice(2, -2)}
+          </strong>
+        ) : (
+          segment
+        ),
+      )}
+    </>
+  );
+}
+
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
 
@@ -295,7 +314,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
               )}
               style={!isUser ? { backgroundColor: "#E9D5FF" } : undefined}
             >
-              {part.text}
+              {isUser ? part.text : <FormattedAssistantText text={part.text} />}
             </div>
           );
         })}

@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { createClientId } from "@/lib/client-id";
 
 interface ProposalDraft {
   title: string;
@@ -110,7 +111,7 @@ export function ProposalForm() {
 
     const temporaryProposal = {
       ...draft,
-      id: `demo-${crypto.randomUUID()}`,
+      id: createClientId("demo"),
       createdAt: new Date().toISOString(),
       status: "received",
       supportCount: 0,

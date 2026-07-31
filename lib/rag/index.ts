@@ -51,11 +51,13 @@ Pergunta do estudante: {question}`,
 let vectorStorePromise: Promise<MemoryVectorStore> | undefined;
 
 function getGoogleApiKey(): string {
-  const apiKey = process.env.GOOGLE_API_KEY?.trim();
+  const apiKey =
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() ||
+    process.env.GOOGLE_API_KEY?.trim();
 
   if (!apiKey) {
     throw new Error(
-      "GOOGLE_API_KEY não foi configurada. Adicione-a ao arquivo .env.local na raiz do projeto.",
+      "A chave da API Google não foi configurada. Adicione GOOGLE_GENERATIVE_AI_API_KEY ao arquivo .env.local.",
     );
   }
 
